@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Phòng trưng bày trực tuyến các hiện vật British Museum được tái hiện bằng NeRF.">
+  <meta name="theme-color" content="#fcfcfc">
+  <title>Tàng Bản · Phòng trưng bày 3D</title>
+  <link rel="icon" type="image/png" href="./assets/icon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./gallery.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./" aria-label="Tàng Bản, trang đầu">
+        <span class="museum-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        Tàng Bản
+      </a>
+      <a class="plain-link" id="source-link" href="#nguon">Nguồn dữ liệu</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="page-heading">
+      <h1>Phòng trưng bày 3D</h1>
+      <p>Chọn một hiện vật rồi kéo để khám phá từ nhiều góc nhìn.</p>
+    </div>
+
+    <div class="gallery">
+      <aside class="collection" aria-labelledby="collection-title">
+        <div class="collection-heading">
+          <h2 id="collection-title">Bộ sưu tập</h2>
+          <span id="artifact-count">3 hiện vật</span>
+        </div>
+        <div id="artifact-list"></div>
+      </aside>
+
+      <section class="exhibit" aria-labelledby="artifact-name">
+        <div class="viewer">
+          <div id="stage" class="stage" tabindex="0" aria-label="Khung xem hiện vật. Dùng phím mũi tên trái và phải để xoay.">
+            <span class="stage-label">Góc nhìn NeRF</span>
+            <img id="artifact-image" class="artifact-image" alt="" draggable="false" fetchpriority="high">
+            <p id="viewer-notice" class="viewer-notice" role="status">Đang tải hiện vật…</p>
+          </div>
+          <div class="controls">
+            <div class="angle-controls">
+              <button type="button" id="turn-left" aria-label="Xoay sang trái" disabled>−</button>
+              <input id="angle" type="range" min="0" max="1" value="0" aria-label="Góc nhìn" disabled>
+              <button type="button" id="turn-right" aria-label="Xoay sang phải" disabled>+</button>
+            </div>
+            <output id="angle-value" for="angle" aria-hidden="true">—</output>
+            <button type="button" class="reset" id="reset" disabled>Đặt lại</button>
+          </div>
+        </div>
+
+        <div class="details" id="artifact-details">
+          <div>
+            <h2 id="artifact-name">Alexander Đại đế</h2>
+            <p id="artifact-description">Đầu tượng chân dung bằng đá cẩm thạch. Phần sau đầu từng được tạo hình để gắn phần tóc làm từ vật liệu khác.</p>
+          </div>
+          <dl class="facts">
+            <div><dt>Chất liệu</dt><dd id="artifact-material">Đá cẩm thạch</dd></div>
+            <div><dt>Bảo tàng</dt><dd>British Museum</dd></div>
+          </dl>
+        </div>
+      </section>
+    </div>
+
+    <footer id="nguon">
+      <details>
+        <summary>Nguồn ảnh và phương pháp</summary>
+        <p>Ảnh và mặt nạ của Daniel Pett, British Museum. © Trustees of the British Museum. <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA</a>.</p>
+        <ul id="source-list"></ul>
+        <p>COLMAP ước tính vị trí camera từ ảnh chụp. Instant-NGP huấn luyện NeRF rồi kết xuất các khung hình từ quỹ đạo camera ảo.</p>
+      </details>
+    </footer>
+  </main>
+  <noscript><p class="noscript">Bật JavaScript để chọn hiện vật và xoay góc nhìn.</p></noscript>
+</body>
+</html>

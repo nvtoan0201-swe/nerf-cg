@@ -1,0 +1,7 @@
+.cache/
+.venv/
+__pycache__/
+data/raw/
+data/work/
+data/models/
+*.log
