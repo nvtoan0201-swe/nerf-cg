@@ -26,7 +26,7 @@ nerf-cg/
 
 ## 1. Chạy bản demo (chỉ cần trình duyệt)
 
-Yêu cầu: Git và Python 3 (bất kỳ phiên bản nào có `http.server`).
+Yêu cầu: Git và Python 3. Chạy được trên Linux, macOS và Windows, không cần GPU.
 
 ```sh
 git clone https://github.com/nvtoan0201-swe/nerf-cg.git
@@ -34,7 +34,9 @@ cd nerf-cg
 python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 ```
 
-Mở <http://127.0.0.1:4173>. Thư mục `dist/` đã chứa sẵn ảnh render, không cần GPU hay tải dữ liệu.
+Trên Windows, dùng `python` hoặc `py` thay cho `python3`. Mở <http://127.0.0.1:4173>. Thư mục `dist/` đã chứa sẵn ảnh render, không cần tải thêm dữ liệu.
+
+Phải mở qua máy chủ HTTP như trên. Mở thẳng `dist/index.html` bằng `file://` thì trình duyệt sẽ chặn việc đọc `orbit.json`.
 
 ## 2. Tạo lại dữ liệu và khung hình
 
@@ -91,7 +93,7 @@ Biến môi trường tùy chọn:
 
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
-| `TCNN_CUDA_ARCHITECTURES` | `89` | Kiến trúc GPU, ví dụ `86` cho RTX 30xx, `75` cho RTX 20xx/T4, `120` cho RTX 50xx |
+| `TCNN_CUDA_ARCHITECTURES` | tự nhận từ `nvidia-smi` | Kiến trúc GPU, ví dụ `89` cho RTX 40xx, `86` cho RTX 30xx, `75` cho RTX 20xx/T4, `120` cho RTX 50xx |
 | `NGP_BUILD_JOBS` | `5` | Số luồng biên dịch; giảm nếu thiếu RAM |
 | `CUDA_HOME` | suy ra từ `nvcc` | Thư mục CUDA Toolkit |
 | `NGP_SOURCE`, `NGP_BUILD_DIR` | `.cache/instant-ngp`, `.cache/ngp-build` | Nơi đặt mã nguồn và bản build |
@@ -142,13 +144,32 @@ Tùy chọn của `render.py`:
 
 Sau khi xong, chạy lại bản demo ở mục 1 để xem kết quả.
 
-### 2.6. Lỗi thường gặp
+### 2.6. Dùng checkpoint có sẵn (bỏ qua huấn luyện)
+
+Checkpoint của cả 7 hiện vật nằm ở [release `models-v1`](https://github.com/nvtoan0201-swe/nerf-cg/releases/tag/models-v1), mỗi tệp khoảng 25 MB:
+
+```sh
+mkdir -p data/models
+gh release download models-v1 --repo nvtoan0201-swe/nerf-cg --dir data/models
+(cd data/models && sha256sum -c SHA256SUMS)
+```
+
+Không có `gh` thì tải thủ công từ trang release vào `data/models/`. Vẫn cần chạy `fetch_data.py`, `prepare.py` và `export_scene.py` để có quỹ đạo camera, sau đó:
+
+```sh
+PYTHONPATH="$PWD/.cache/ngp-build" .venv/bin/python scripts/render.py <hiện vật> --reuse
+```
+
+Checkpoint được tạo bằng Instant-NGP commit `abe236e`. Hãy giữ nguyên commit này trong `build_ngp.sh` để nạp được checkpoint.
+
+### 2.7. Lỗi thường gặp
 
 - **`nvcc: command not found`** khi build: chưa thêm `$CUDA_HOME/bin` vào `PATH`.
 - **`ImportError: libcudart.so...`** khi chạy `render.py`: thêm `$CUDA_HOME/lib64` vào `LD_LIBRARY_PATH`.
 - **`ModuleNotFoundError: pyngp`**: thiếu `PYTHONPATH="$PWD/.cache/ngp-build"` hoặc build chưa thành công.
 - **Hết bộ nhớ GPU**: giảm `--width/--height` hoặc đóng ứng dụng khác dùng GPU.
 - **Build lỗi với GPU khác**: đặt `TCNN_CUDA_ARCHITECTURES` đúng kiến trúc, xóa `.cache/ngp-build` rồi build lại.
+- **Build lỗi với CUDA/GCC khác phiên bản**: hai bản vá trong `build_ngp.sh` dành cho CUDA 13.2 + GCC 15. Với CUDA 12.x, có thể cần GCC ≤ 13 (`export CC=gcc-13 CXX=g++-13 CUDAHOSTCXX=g++-13`).
 
 ## Nguồn
 

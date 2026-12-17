@@ -27,7 +27,13 @@ fi
 
 cuda_compiler="$(command -v nvcc)"
 cuda_home="${CUDA_HOME:-$(cd "$(dirname "$cuda_compiler")/.." && pwd)}"
-export TCNN_CUDA_ARCHITECTURES="${TCNN_CUDA_ARCHITECTURES:-89}"
+if [[ -z "${TCNN_CUDA_ARCHITECTURES:-}" ]]; then
+  # Detect the compute capability of the first GPU, e.g. 8.9 -> 89.
+  detected="$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader 2>/dev/null | head -n 1 | tr -d ' .' || true)"
+  TCNN_CUDA_ARCHITECTURES="${detected:-89}"
+fi
+export TCNN_CUDA_ARCHITECTURES
+echo "Building for CUDA architecture $TCNN_CUDA_ARCHITECTURES"
 cmake -S "$ngp_source" -B "$ngp_build" -G Ninja \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_COMPILER="$cuda_compiler" \
   -DCUDAToolkit_ROOT="$cuda_home" -DCMAKE_CUDA_ARCHITECTURES="$TCNN_CUDA_ARCHITECTURES" \
