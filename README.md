@@ -2,10 +2,19 @@
 
 Phòng trưng bày web với bảy hiện vật từ British Museum, dựng lại bằng NeRF (Instant-NGP). Chọn hiện vật trong bộ sưu tập, rồi kéo chuột, vuốt hoặc dùng các phím mũi tên trong khung xem. Thanh góc và nút **Đặt lại** cũng dùng được bằng bàn phím.
 
+## Video demo
+
+Không cài được thì xem video thao tác: chọn hiện vật, kéo chuột để xoay, dùng phím mũi tên, nút **+**, thanh góc và nút **Đặt lại**.
+
+[![Video demo Tàng Bản](media/demo.gif)](media/demo.mp4)
+
+Bấm vào ảnh động để mở [bản MP4 nét hơn](media/demo.mp4).
+
 ## Cấu trúc thư mục
 
 ```text
 nerf-cg/
+├── media/                 # Video demo (demo.mp4, demo.gif)
 ├── dist/                  # Trang web tĩnh đã build sẵn (HTML, CSS, JS, ảnh WebP)
 │   └── assets/<hiện vật>/ # 72 khung hình render + orbit.json + thumbnail.webp
 ├── data/
