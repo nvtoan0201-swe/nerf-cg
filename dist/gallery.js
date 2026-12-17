@@ -20,10 +20,39 @@ const artifacts = [
     description: "Tượng sư tử canh giữ từ tháp Amaravati, có niên đại thế kỷ II TCN. Tượng từng được đặt trên lan can gần một lối vào.",
     source: "https://github.com/BritishMuseumDH/amaravatiGuardianLion",
   },
+  {
+    id: "ramesses",
+    name: "Tượng Ramesses IV",
+    material: "Đá greywacke",
+    description: "Tượng pharaoh Ramesses IV quỳ dâng lễ vật. Phần đầu gối, hai tay và hai bình lễ được phục dựng về sau.",
+    source: "https://github.com/BritishMuseumDH/ramesesIV",
+  },
+  {
+    id: "amun",
+    name: "Cừu thần Amun",
+    material: "Đá granite",
+    description: "Thần Amun hiện thân thành cừu đực. Tượng nhỏ của vua Taharqa nằm giữa hai chân trước, dưới đầu cừu.",
+    source: "https://github.com/BritishMuseumDH/amunRam",
+  },
+  {
+    id: "virgin",
+    name: "Đức Mẹ và Hài Nhi",
+    material: "Đá alabaster",
+    description: "Tượng thời Trung cổ khắc Đức Mẹ đội vương miện và bế Hài Nhi. Xoay tượng để xem nếp áo, phần lưng và bệ tượng.",
+    source: "https://github.com/BritishMuseumDH/virginAndChild",
+  },
+  {
+    id: "boat",
+    name: "Thuyền Ai Cập cổ",
+    material: "Gỗ",
+    description: "Mô hình thuyền tang lễ bằng gỗ từ Vương triều thứ 12 của Ai Cập. Trên thân thuyền dài 77,5 cm có mái che, các tượng nhỏ và mái chèo. Bạn có thể xoay khoảng 286° theo phạm vi ảnh chụp.",
+    source: "https://github.com/BritishMuseumDH/egyptianBoat",
+  },
 ];
 
 const find = (id) => document.getElementById(id);
 const list = find("artifact-list");
+find("artifact-count").textContent = `${artifacts.length} hiện vật`;
 const sourceList = find("source-list");
 const credits = find("nguon").querySelector("details");
 const stage = find("stage");

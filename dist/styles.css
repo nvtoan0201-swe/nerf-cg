@@ -97,8 +97,8 @@ footer ul { margin-block: 8px; padding-left: 22px; }
   .gallery { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .collection { padding: 12px 9px 9px; border-radius: 16px; }
   .collection-heading { padding-bottom: 8px; }
-  #artifact-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-  .artifact-option { flex-direction: column; justify-content: flex-start; align-items: flex-start; text-align: left; gap: 5px; height: 100%; }
+  #artifact-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .artifact-option { gap: 7px; min-height: 49px; height: 100%; }
   .option-thumb { width: 34px; height: 34px; }
   .option-name { font-size: .82rem; }
   .option-material { display: none; }

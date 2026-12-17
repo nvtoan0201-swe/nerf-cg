@@ -9,17 +9,19 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-ROOT = Path(__file__).resolve().parents[1]
-ARTIFACTS = ("alexander", "vespasian", "amaravati")
+from prepare import ARTIFACTS, ROOT
 
 
-def to_web_image(buffer):
+def to_web_image(buffer, top_clearance=0):
     alpha = np.clip(buffer[..., 3:4], 0, 1)
     rgb = np.divide(buffer[..., :3], alpha, out=np.zeros_like(buffer[..., :3]), where=alpha > 0.005)
     rgb = np.clip(rgb, 0, 1)
     srgb = np.where(rgb <= 0.0031308, 12.92 * rgb, 1.055 * rgb ** (1 / 2.4) - 0.055)
     # Suppress very low-opacity specks while preserving soft object edges.
     alpha = np.clip((alpha - 0.08) / 0.92, 0, 1)
+    if top_clearance:
+        rows = np.arange(alpha.shape[0]) / alpha.shape[0]
+        alpha *= np.clip((rows - top_clearance) / 0.017, 0, 1)[:, None, None]
     labels, count = ndimage.label(alpha[..., 0] >= 0.42, np.ones((3, 3)))
     if count:
         areas = np.bincount(labels.ravel(), minlength=count + 1)
@@ -85,7 +87,8 @@ def render_gallery(testbed, path, output, args):
         matrix = np.asarray(path["matrices"][index], dtype=np.float32)
         testbed.set_nerf_camera_matrix(matrix)
         rgba = testbed.render(args.width, args.height, args.spp, True)
-        image = to_web_image(rgba)
+        top_clearance = 0.09 if args.artifact == "amun" else 0
+        image = to_web_image(rgba, top_clearance)
         mask = image.getchannel("A").point(lambda value: 255 if value >= 100 else 0)
         bounds = mask.getbbox()
         if bounds is None:
@@ -113,12 +116,15 @@ def main():
     parser.add_argument("artifact", choices=ARTIFACTS)
     parser.add_argument("--ngp", type=Path, default=ROOT / ".cache" / "instant-ngp")
     parser.add_argument("--steps", type=int, default=4200)
-    parser.add_argument("--width", type=int, default=736)
-    parser.add_argument("--height", type=int, default=640)
+    parser.add_argument("--width", type=int)
+    parser.add_argument("--height", type=int)
     parser.add_argument("--spp", type=int, default=4)
     parser.add_argument("--reuse", action="store_true", help="Render using the saved model")
     parser.add_argument("--sample", action="store_true", help="Render a small sample into the work directory")
     args = parser.parse_args()
+    default_width, default_height = (960, 600) if args.artifact == "boat" else (736, 640)
+    args.width = args.width or default_width
+    args.height = args.height or default_height
     import pyngp as ngp
 
     work = ROOT / "data" / "work" / args.artifact
